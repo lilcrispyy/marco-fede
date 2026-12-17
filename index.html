@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>Marco & Federica</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="claude:search" content="App romantica per coppie: contatore dei giorni insieme, conto alla rovescia per il viaggio a Parigi, calendario condiviso con mesiversari, bacheca di eventi futuri e ricordi, condivisione su WhatsApp. Stile crema, rosa antico e bordeaux con dettagli oro.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#0A0A0C;--card:#141418;--ink:#F3F0FA;--bord:#E11D48;--rose:#9333EA;--terra:#B79CF5;--gold:#7C3AED;--line:#2E2347;--soft:#1E1A2B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
@@ -108,9 +108,9 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const START=new Date(2025,9,26),T0=new Date(2027,0,25),T1=new Date(2027,0,29);
 const CATS=[['🍝','Cena fuori'],['✈️','Viaggio'],['🎤','Concerto'],['🎬','Film'],['❤️','Mesiversario'],['🎁','Sorpresa']];
 const FIXED=[
- {id:'f-nayt',date:'2026-11-07',title:'Primo concerto insieme: Nayt all’Unipol Forum di Assago 🎤🔥',place:'Unipol Forum, Assago (Milano)',cat:'🎤',by:'Insieme',fixed:1},
- {id:'f-parigi',date:'2027-01-25',end:'2027-01-28',title:'Viaggio a Parigi 🗼',place:'Parigi',cat:'✈️',by:'Insieme',fixed:1},
-   {id:'f-pat1',date:'2026-05-22',title:'Patente di Marco 🚗',cat:'🚗',by:'Insieme',fixed:1},{id:'f-pat2',date:'2026-06-12',title:'Patente di Federica 🚗 — Ora guidiamo entrambi!',cat:'🚗',by:'Insieme',fixed:1},{id:'f-mesi',date:'2027-01-26',title:'Mesiversario a Parigi ❤️',place:'Parigi',cat:'❤️',by:'Insieme',fixed:1}];
+  {id:'f-nayt',date:'2026-11-07',title:'Primo concerto insieme: Nayt all\'Unipol Forum di Assago 🎤🔥',place:'Unipol Forum, Assago (Milano)',cat:'🎤',by:'Insieme',fixed:1},
+  {id:'f-parigi',date:'2027-01-25',end:'2027-01-28',title:'Viaggio a Parigi 🗼',place:'Parigi',cat:'✈️',by:'Insieme',fixed:1},
+  {id:'f-pat1',date:'2026-05-22',title:'Patente di Marco 🚗',cat:'🚗',by:'Insieme',fixed:1},{id:'f-pat2',date:'2026-06-12',title:'Patente di Federica 🚗 — Ora guidiamo entrambi!',cat:'🚗',by:'Insieme',fixed:1},{id:'f-mesi',date:'2027-01-26',title:'Mesiversario a Parigi ❤️',place:'Parigi',cat:'❤️',by:'Insieme',fixed:1}];
 const VIS=[
 ['2025-10-11','2025-10-13','🚆','Marco è sceso da Federica in treno','Il primo viaggio verso di lei: da qui è partito tutto.'],
 ['2025-11-27','2025-11-30','🚆','Marco è sceso da Federica in treno','Di nuovo in viaggio verso di lei, con il cuore più veloce del treno.'],
@@ -160,37 +160,53 @@ function renderBoard(){const box=$('board');box.textContent='';const td=iso(new 
  L.forEach(e=>{const c=el('article','card');c.append(el('h3',null,e.cat+' '+e.title));
   c.append(el('div','meta','📅 '+fmt(e.date)+(e.end?' → '+fmt(e.end):'')));
   if(e.place)c.append(el('div','meta','📍 '+e.place));c.append(el('span','who','Proposto da '+e.by));
-  if(!up){const nb=el('div','notes');notes.filter(n=>n.ev===e.id).sort((a,b)=>a.ts-b.ts).forEach(n=>nb.append(el('p',null,'💬 '+n.by+': '+n.text)));
-   const row=el('div','add'),inp=el('input');inp.placeholder='Aggiungi una nota o un ricordo…';inp.maxLength=300;
-   const bt=el('button','btn p','Salva');bt.onclick=()=>{const v=inp.value.trim();if(v){addNote({ev:e.id,text:v,by:me,ts:Date.now()});inp.value=''}};
-   row.append(inp,bt);nb.append(row);c.append(nb)}
-  const a=el('div','acts'),w=el('a','btn','Condividi su WhatsApp');w.href=wa(e);w.target='_blank';w.rel='noopener';a.append(w);
-  if(!e.fixed){const x=el('button','btn g','Elimina');x.onclick=()=>delEvent(e.id);a.append(x)}c.append(a);box.append(c)})}
+   if(e.photos&&e.photos.length){const pg=el('div','row');pg.style.marginTop='10px';e.photos.forEach(u=>{const im=document.createElement('img');im.src=u;im.style.cssText='width:48%;max-height:190px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:pointer';im.onclick=()=>window.open(u,'_blank');pg.append(im)});c.append(pg)}
+   if(!up){const nb=el('div','notes');notes.filter(n=>n.ev===e.id).sort((a,b)=>a.ts-b.ts).forEach(n=>nb.append(el('p',null,'💬 '+n.by+': '+n.text)));
+    const row=el('div','add'),inp=el('input');inp.placeholder='Aggiungi una nota o un ricordo…';inp.maxLength=300;
+    const bt=el('button','btn p','Salva');bt.onclick=()=>{const v=inp.value.trim();if(v){addNote({ev:e.id,text:v,by:me,ts:Date.now()});inp.value=''}};
+    row.append(inp,bt);nb.append(row);c.append(nb)}
+   const a=el('div','acts'),w=el('a','btn','Condividi su WhatsApp');w.href=wa(e);w.target='_blank';w.rel='noopener';a.append(w);
+   if(!e.fixed){const x=el('button','btn g','Elimina');x.onclick=()=>delEvent(e.id);a.append(x)}c.append(a);box.append(c)})}
 
 function render(){renderCal();renderView();if(document.activeElement&&document.activeElement.closest('#board')&&document.activeElement.tagName==='INPUT'){pending=true;return}renderBoard()}
 document.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(renderBoard,50)}});
 
 function openSheet(k){const s=$('sheet');s.textContent='';const mesi=parse(k).getDate()===26&&parse(k)>START;
  s.append(el('h2','serif','Nuovo evento · '+fmt(k)));
- all().filter(e=>e.date===k).forEach(e=>s.append(el('div','meta','• '+e.cat+' '+e.title)));
+ all().filter(e=>e.date===k).forEach(e=>{
+  s.append(el('div','meta','• '+e.cat+' '+e.title));
+  if(e.photos&&e.photos.length){const pg=el('div','row');pg.style.margin='6px 0';e.photos.forEach(u=>{const im=document.createElement('img');im.src=u;im.style.cssText='width:80px;height:80px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer';im.onclick=()=>window.open(u,'_blank');pg.append(im)});s.append(pg)}
+ });
  const vk=VIS.find(v=>k>=v[0]&&k<=v[1]);if(vk)s.append(el('div','meta','• '+vk[2]+' '+vk[3]));
- let by=me,cat=mesi?'❤️':'🍝';
+ let by=me,cat=mesi?'❤️':'🍝',selFiles=[];
  s.append(el('label',null,'Chi lo propone?'));const r1=el('div','row');
  const bb=['Marco','Federica'].map(n=>{const b=el('button','chip'+(n===by?' on':''),n);b.onclick=()=>{by=n;bb.forEach(x=>x.classList.toggle('on',x===b))};r1.append(b);return b});s.append(r1);
  s.append(el('label',null,'Titolo'));const ti=el('input');ti.placeholder='Es. Cena da…';if(mesi)ti.value='Mesiversario ❤️';s.append(ti);
  s.append(el('label',null,'Luogo'));const pl=el('input');pl.placeholder='Dove?';s.append(pl);
  s.append(el('label',null,'Categoria'));const r2=el('div','row');
  const cb=CATS.map(([e,n])=>{const b=el('button','chip'+(e===cat?' on':''),e+' '+n);b.onclick=()=>{cat=e;cb.forEach(x=>x.classList.toggle('on',x===b))};r2.append(b);return b});s.append(r2);
+ s.append(el('label',null,'Foto (opzionale, max 2)'));const fl=el('input','file');fl.type='file';fl.accept='image/*';fl.multiple=true;fl.onchange=e=>{selFiles=[...e.target.files].slice(0,2)};s.append(fl);
  const a=el('div','acts'),ok=el('button','btn p','Aggiungi ❤️'),no=el('button','btn g','Annulla');
- ok.onclick=async()=>{const t=ti.value.trim();if(!t){ti.focus();return}await addEvent({date:k,title:t,place:pl.value.trim(),cat,by,ts:Date.now()});$('ov').classList.remove('show')};
+ ok.onclick=async()=>{const t=ti.value.trim();if(!t){ti.focus();return}ok.disabled=true;ok.textContent='Salvataggio…';
+  let photos=[];if(selFiles.length){try{photos=await uploadPhotos(selFiles)}catch(err){console.error(err)}}
+  await addEvent({date:k,title:t,place:pl.value.trim(),cat,by,photos,ts:Date.now()});$('ov').classList.remove('show')};
  no.onclick=()=>$('ov').classList.remove('show');a.append(ok,no);s.append(a);$('ov').classList.add('show')}
 $('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('show')};
 
 const rid=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-async function addEvent(o){try{if(db)await db.collection('events').add(o);else throw 0}catch(e){events=events.concat([Object.assign({id:rid()},o)]);sv('mf_events',events);render()}}
-async function addNote(o){try{if(db)await db.collection('notes').add(o);else throw 0}catch(e){notes=notes.concat([Object.assign({id:rid()},o)]);sv('mf_notes',notes);render()}}
-async function delEvent(id){try{if(db&&!id.startsWith('l'))await db.doc('events/'+id).delete();else throw 0}catch(e){events=events.filter(x=>x.id!==id);sv('mf_events',events);render()}}
+const SB_URL='https://'+'txcuhfxpdnqktwutqtca'+'.supabase.co';
+const SB_KEY='sb_publishable_DGOwFv_YcS9n2sQDv0MeAg_UNzzpK71';
+const sb=(typeof supabase!=='undefined')?supabase.createClient(SB_URL,SB_KEY):null;
 
+function compressImg(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height,max=800;if(w>max||h>max){if(w>h){h=Math.round(h*max/w);w=max}else{w=Math.round(w*max/h);h=max}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(b=>b?res(b):rej(),'image/jpeg',0.65)};img.onerror=rej;img.src=e.target.result};r.onerror=rej;r.readAsDataURL(file)})}
+
+async function uploadPhotos(files){if(!sb)return[];const urls=[];for(const f of files.slice(0,2)){const blob=await compressImg(f);const name=Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';const{error}=await sb.storage.from('foto-ricordi').upload(name,blob,{contentType:'image/jpeg'});if(!error){const{data}=sb.storage.from('foto-ricordi').getPublicUrl(name);if(data&&data.publicUrl)urls.push(data.publicUrl)}}return urls}
+
+async function pushSync(){sv('mf_events',events);sv('mf_notes',notes);render();if(!sb)return;try{await sb.from('app_coppia').upsert({id:'principale',dati:{events,notes},updated_at:new Date().toISOString()});$('status').textContent='☁️ Sincronizzato tra Marco e Federica'}catch(e){$('status').textContent='⚠️ Errore sync: salvato localmente'}}
+
+async function addEvent(o){events=events.concat([Object.assign({id:rid()},o)]);await pushSync()}
+async function addNote(o){notes=notes.concat([Object.assign({id:rid()},o)]);await pushSync()}
+async function delEvent(id){events=events.filter(x=>x.id!==id);await pushSync()}
 document.querySelectorAll('[data-me]').forEach(b=>{const f=()=>b.classList.toggle('on',b.dataset.me===me);f();
  b.onclick=()=>{me=b.dataset.me;sv('mf_me',me);document.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',x.dataset.me===me))}});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));renderBoard()});
@@ -201,8 +217,6 @@ const VIEWS=[['tempo','⏳ Da quanto tempo stiamo insieme'],['visti','🚆 Quand
 const dm=d=>d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
 function dr(a,b){const x=parse(a),y=parse(b);return a===b?x.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):x.getDate()+'–'+y.getDate()+' '+dm(y)}
 function renderView(){
- 
- 
  const mi=MENU.find(v=>v[0]===view);$('vt').textContent=mi[1]+' '+mi[2];
  const box=$('vbody');box.textContent='';const t=new Date(),td=iso(t),T=new Date(t.getFullYear(),t.getMonth(),t.getDate());
  const past=VIS.filter(v=>v[1]<td),next=VIS.filter(v=>v[1]>=td);
@@ -239,15 +253,24 @@ function openSite(){const w=$('welcome');if(w.classList.contains('gone'))return;
  w.addEventListener('touchmove',e=>{if(y0==null)return;w.style.transition='none';w.style.transform='translateY('+Math.min(0,e.touches[0].clientY-y0)+'px)'},{passive:true});
  w.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;w.style.transition='';w.style.transform='';if(dy<-60)openSite()});
  w.addEventListener('wheel',e=>{if(e.deltaY>10)openSite()},{passive:true});
- if(!('ontouchstart' in window))w.addEventListener('click',openSite);
+ w.addEventListener('click',openSite);
  addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key))openSite()});
 })();
 function nextMesi(){const t=new Date(),T=new Date(t.getFullYear(),t.getMonth(),t.getDate());let nx=new Date(T.getFullYear(),T.getMonth(),26);if(nx<T)nx=new Date(T.getFullYear(),T.getMonth()+1,26);const n=(nx.getFullYear()-2025)*12+nx.getMonth()-9;$('nxm').textContent=+nx===+T?'❤️ Oggi è il vostro '+n+'° mesiversario!':'❤️ Prossimo mesiversario: '+fmt(iso(nx))+' · il '+n+'°'}
 nextMesi();tick();setInterval(tick,30000);render();
-(async()=>{try{db=await window.claude.use('db')}catch(e){db=null}
- if(!db){$('status').textContent='📱 Salvato solo su questo telefono';return}
- $('status').textContent='☁️ Sincronizzato tra Marco e Federica';
- const err=()=>{$('status').textContent='⚠️ Sincronizzazione non raggiungibile: dati locali'};
- db.collection('events').onSnapshot(s=>{events=s.docs.map(d=>Object.assign({id:d.id},d.data()));sv('mf_events',events);render()},err);
- db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>Object.assign({id:d.id},d.data()));sv('mf_notes',notes);render()},err)})();
+(async()=>{
+ if(!sb){$('status').textContent='📱 Salvato solo su questo telefono';return}
+ try{
+  const{data,error}=await sb.from('app_coppia').select('dati').eq('id','principale').maybeSingle();
+  if(error)throw error;
+  if(data&&data.dati&&(data.dati.events||data.dati.notes)){
+   events=data.dati.events||[];notes=data.dati.notes||[];sv('mf_events',events);sv('mf_notes',notes);render();
+  }else if(events.length||notes.length){await pushSync()}
+  $('status').textContent='☁️ Sincronizzato tra Marco e Federica';
+  sb.channel('sync-coppia').on('postgres_changes',{event:'*',schema:'public',table:'app_coppia',filter:'id=eq.principale'},p=>{
+   if(p.new&&p.new.dati){events=p.new.dati.events||[];notes=p.new.dati.notes||[];sv('mf_events',events);sv('mf_notes',notes);render()}
+  }).subscribe();
+ }catch(e){$('status').textContent='⚠️ Sincronizzazione non raggiungibile: dati locali'}
+})();
+</script></body></html>
 </script></body></html>
