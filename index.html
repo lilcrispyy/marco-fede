@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Marco & Federica</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="claude:search" content="App romantica per coppie: contatore dei giorni insieme, conto alla rovescia per il viaggio a Parigi, calendario condiviso con mesiversari, bacheca di eventi futuri e ricordi, condivisione su WhatsApp. Stile crema, rosa antico e bordeaux con dettagli oro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0A0A0C;--card:#141418;--ink:#F3F0FA;--bord:#E11D48;--rose:#9333EA;--terra:#B79CF5;--gold:#7C3AED;--line:#2E2347;--soft:#1E1A2B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+h1,h2,.serif{font-family:'Playfair Display',Georgia,serif;font-weight:600}
+h1{margin:6px 0 2px;text-align:center;font-size:30px;color:var(--bord)}h1 span{color:#9333EA}
+.sub{text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra)}
+.me{display:flex;gap:6px;justify-content:center;align-items:center;margin:10px 0;font-size:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;cursor:pointer}
+.chip.on{background:var(--bord);color:#fff;border-color:var(--bord)}
+.hero{border-radius:20px;padding:18px;margin:12px 0;color:#F3F0FA;background:linear-gradient(145deg,#141418,#2b1250);border:1px solid #7C3AED;box-shadow:0 0 22px #7C3AED55}
+.hero small{display:block;text-align:center;letter-spacing:.12em;text-transform:uppercase;color:#c4a8ff;font-size:11px}
+.nums{display:flex;gap:8px;margin:10px 0 6px}.nums div{flex:1;text-align:center;background:#ffffff14;border-radius:12px;padding:8px 2px}
+.nums b{display:block;font:800 28px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff}.nums span{font-size:11px;opacity:.85}
+.tot{text-align:center;font-size:13px;opacity:.9}
+.paris h2{margin:4px 0;text-align:center;font-size:22px;color:#fff}.paris p{margin:6px 0 0;text-align:center;font-size:13px}
+.note{margin-top:10px;padding:8px 10px;border-radius:12px;background:#ffffff1a;font-size:13px;text-align:center}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}
+.cal-h{display:flex;align-items:center;justify-content:space-between}.cal-h h2{margin:0;font-size:20px;text-transform:capitalize}
+.nav{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);background:none;color:var(--bord);font-size:18px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.wd{text-align:center;font-size:11px;color:var(--terra);padding:2px 0}
+.day{aspect-ratio:1/1.1;border:1px solid transparent;border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;padding:3px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
+.day i{font-style:normal;font-size:11px;line-height:1.1;min-height:12px}.blank{visibility:hidden}
+.day.today{border-color:var(--bord);font-weight:700}.day.trip{background:#3b1d6e;color:#fff}
+.day.mesi{background:#4a0e22;border-color:#E11D48;color:#fff}
+.legend{font-size:11px;margin-top:8px;color:var(--terra);text-align:center}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs .chip{flex:1}
+.card{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:11px 12px;margin:10px 0;background:var(--bg)}
+.card h3{margin:0;font:600 16px 'Playfair Display',Georgia,serif}.meta{font-size:13px;opacity:.85}
+.who{display:inline-block;font-size:11px;background:var(--soft);border-radius:99px;padding:1px 8px;margin-top:3px}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:99px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;background:#E11D48;color:#fff}
+.btn.g{background:#7C3AED;color:#fff}.btn.p{background:#E11D48;color:#fff}
+.notes p{margin:4px 0;font-size:13px;padding:5px 8px;background:var(--soft);border-radius:8px}
+.add{display:flex;gap:6px;margin-top:6px}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.empty{text-align:center;opacity:.7;padding:10px;font-size:13px}
+.ov{position:fixed;inset:0;background:#000000b3;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.show{display:flex}
+.sheet{width:100%;max-width:520px;max-height:92%;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--gold)}
+.sheet h2{margin:0 0 8px;font-size:19px;color:var(--bord)}.sheet label{display:block;font-size:12px;margin:10px 0 4px;color:var(--terra)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.foot{text-align:center;font-size:11px;opacity:.7;margin-top:18px}
+.vh{display:flex;align-items:center;justify-content:space-between}.vh h2{margin:0;font-size:20px}
+.burger{width:46px;height:46px;border-radius:12px;border:1px solid #9333EA;background:#7C3AED;color:#fff;font-size:22px;cursor:pointer}
+.vmenu{display:none;margin:10px 0;border:1px solid var(--gold);border-radius:14px;overflow:hidden;background:var(--soft)}
+.vmenu.show{display:flex;flex-direction:column}
+.vmenu button{background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:inherit;text-align:left;padding:13px 14px;cursor:pointer}
+.vmenu button:last-child{border-bottom:0}.vmenu button.on{background:#E11D48;color:#fff}
+.vt{margin:12px 0 6px;font:600 18px 'Playfair Display',Georgia,serif;color:var(--bord)}
+.big{font:800 21px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;margin:10px 0}
+.stat{display:flex;gap:8px;margin:8px 0}.stat div{flex:1;text-align:center;background:var(--soft);border-radius:12px;padding:8px 2px;font-size:12px}.stat b{display:block;font-size:22px;color:#fff}
+.day.vis{background:#2a1450;border-color:#7C3AED}.day.mesi.vis{background:#4a0e22;border-color:#E11D48}.day.today.vis{border-color:var(--bord)}
+.card.soon{border-left-color:#E11D48}
+.wip{margin:8px 0;padding:10px 12px;border:1px dashed #9333EA;border-radius:12px;background:var(--soft);font-size:13px;text-align:center}
+.page{display:none}.page.show{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 14px}.top .serif{font-size:22px;color:var(--bord)}.top .serif span{color:#9333EA}
+.scr{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 0,#2b1250,#0A0A0C 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:transform .5s ease,opacity .5s;touch-action:none}
+.scr.gone{transform:translateY(-100%);opacity:0;pointer-events:none}
+.big2{font-size:36px;line-height:1.15;color:#fff;text-shadow:0 0 26px #7C3AED}.wb p{font-size:19px;color:#c4a8ff;margin:10px 0 40px}
+.hint{color:#fff;font-size:14px;letter-spacing:.08em;text-transform:uppercase}.hint b{display:block;font-size:32px;color:#E11D48;animation:up 1.4s ease-in-out infinite}
+@keyframes up{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.menu{z-index:31;justify-content:flex-start;overflow:auto;padding-top:calc(54px + env(safe-area-inset-top,0px));transform:translateY(100%);visibility:hidden;touch-action:auto;transition:transform .45s ease,visibility .45s}
+.menu.show{transform:none;visibility:visible}.menu.first .x{display:none}
+.mt{font-size:30px;color:#fff;margin-bottom:6px}
+#mlist{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;margin:14px 0}
+#mlist button{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:16px;border:1px solid #7C3AED;background:#141418;color:#fff;font:inherit;font-size:16px;cursor:pointer;box-shadow:0 0 14px #7C3AED33}
+#mlist button span:first-child{font-size:24px}
+.x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #9333EA;background:#141418;color:#fff;font-size:18px;cursor:pointer}
+</style></head><body><main>
+<div class="top"><div class="serif">Marco <span>&</span> Federica</div><button class="burger" id="burger2" aria-label="Apri il menu">☰</button></div>
+
+
+<section class="hero page" id="p-tempo"><small>Insieme da</small>
+<div class="nums"><div><b id="ny">0</b><span>anni</span></div><div><b id="nm">0</b><span>mesi</span></div><div><b id="nd">0</b><span>giorni</span></div></div>
+<div class="tot" id="tot"></div><div class="note" id="nxm"></div></section>
+
+<section class="hero paris page" id="p-parigi"><small>Il prossimo grande evento ✈️</small><h2>Parigi 🗼 25–28 gennaio 2027</h2>
+<div class="nums"><div><b id="cd">0</b><span>giorni</span></div><div><b id="ch">0</b><span>ore</span></div><div><b id="cm">0</b><span>minuti</span></div></div>
+<p id="cmsg"></p><div class="note">❤️ Il 26 gennaio 2027 festeggeremo il nostro 15° mesiversario (1 anno e 3 mesi insieme) proprio a Parigi!</div></section>
+
+<section class="box page" id="p-cal"><div class="cal-h"><button class="nav" id="prev">‹</button><h2 id="mt"></h2><button class="nav" id="next">›</button></div>
+<div class="grid" id="grid"></div><div class="legend">❤️ Mesiversario (ogni 26) · 🚆🚌 giorni in cui ci siamo visti · tocca un giorno per aggiungere un evento</div></section>
+
+<section class="box page" id="p-view"><div class="vt" id="vt"></div><div id="vbody"></div></section>
+
+<section class="box page" id="p-board"><h2 style="margin:0 0 10px;font-size:20px">La nostra bacheca</h2>
+<div class="tabs"><button class="chip on" data-tab="up">Da vivere 💫</button><button class="chip" data-tab="past">I nostri ricordi 📸</button></div>
+<div id="board"></div></section>
+<div class="foot" id="status">Sincronizzazione…</div>
+</main>
+<div class="scr" id="welcome"><div class="wb"><div class="big2 serif">Ciao amore mio ❤️</div><p>Benvenuta sul nostro sito</p><div class="hint"><b>↑</b>Scorri verso l’alto per aprire</div></div></div>
+<div class="scr menu first" id="menu"><button class="x" id="mx" aria-label="Chiudi il menu">✕</button><div class="mt serif">Cosa vuoi vedere?</div><nav id="mlist"></nav><div class="me"><span>Chi sei?</span><button class="chip" data-me="Marco">Marco</button><button class="chip" data-me="Federica">Federica</button></div></div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=k=>parse(k).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const START=new Date(2025,9,26),T0=new Date(2027,0,25),T1=new Date(2027,0,29);
+const CATS=[['🍝','Cena fuori'],['✈️','Viaggio'],['🎤','Concerto'],['🎬','Film'],['❤️','Mesiversario'],['🎁','Sorpresa']];
+const FIXED=[
+ {id:'f-nayt',date:'2026-11-07',title:'Primo concerto insieme: Nayt all’Unipol Forum di Assago 🎤🔥',place:'Unipol Forum, Assago (Milano)',cat:'🎤',by:'Insieme',fixed:1},
+ {id:'f-parigi',date:'2027-01-25',end:'2027-01-28',title:'Viaggio a Parigi 🗼',place:'Parigi',cat:'✈️',by:'Insieme',fixed:1},
+   {id:'f-pat1',date:'2026-05-22',title:'Patente di Marco 🚗',cat:'🚗',by:'Insieme',fixed:1},{id:'f-pat2',date:'2026-06-12',title:'Patente di Federica 🚗 — Ora guidiamo entrambi!',cat:'🚗',by:'Insieme',fixed:1},{id:'f-mesi',date:'2027-01-26',title:'Mesiversario a Parigi ❤️',place:'Parigi',cat:'❤️',by:'Insieme',fixed:1}];
+const VIS=[
+['2025-10-11','2025-10-13','🚆','Marco è sceso da Federica in treno','Il primo viaggio verso di lei: da qui è partito tutto.'],
+['2025-11-27','2025-11-30','🚆','Marco è sceso da Federica in treno','Di nuovo in viaggio verso di lei, con il cuore più veloce del treno.'],
+['2026-02-14','2026-02-18','🚆','Marco è sceso da Federica in treno','Cinque giorni insieme, con San Valentino proprio all’inizio.'],
+['2026-03-20','2026-03-25','🚌','Marco è sceso da Federica in bus: FlixBus di notte all’andata, Itabus al ritorno','Una notte intera di viaggio, pur di arrivare da lei.'],
+['2026-04-23','2026-04-26','🚌','Marco è sceso da Federica in bus','Quattro giorni, con il mesiversario del 26 a chiudere in bellezza.'],
+['2026-06-25','2026-06-30','🚆','Marco è sceso da Federica in treno','Sei giorni tutti per voi.'],
+['2026-08-06','2026-08-08','🚆','Marco è sceso da Federica in treno ed è tornato a casa da Napoli','Un assaggio d’estate insieme.'],
+['2026-11-05','2026-11-18','🏡','Federica è salita da Marco, a Forlì','Quasi due settimane a casa insieme. Il 7 mattina siamo partiti da casa di Marco per Milano, al concerto di Nayt. La notte tra il 7 e l’8 siamo stati da Francesca, la sorella di Federica, e da Hidanya a Bubbiano, e l’8 sera siamo rientrati verso le 19.'],
+['2027-01-02','2027-01-02','🚆','Marco scende da Federica in treno. Il ritorno a casa è ancora da decidere','Il nuovo anno comincia da lei.']];
+let view='tempo';
+let events=[],notes=[],db=null,cur=new Date(),tab='up',me=ld('mf_me','')||'Marco',pending=false;
+cur=new Date(cur.getFullYear(),cur.getMonth(),1);
+function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+events=ld('mf_events',[]);notes=ld('mf_notes',[]);if(!ld('mf_me','')){me='Marco'}
+const all=()=>FIXED.concat(events);
+
+function diff(a,b){let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();
+ if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}if(m<0){y--;m+=12}return[y,m,d]}
+function tick(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ const[y,m,d]=diff(START,t);$('ny').textContent=y;$('nm').textContent=m;$('nd').textContent=d;
+ $('tot').textContent='❤️ '+Math.floor((t-START)/864e5)+' giorni insieme in totale';
+ const ms=T0-n;
+ if(ms>0){$('cd').textContent=Math.floor(ms/864e5);$('ch').textContent=Math.floor(ms%864e5/36e5);$('cm').textContent=Math.floor(ms%36e5/6e4);$('cmsg').textContent='Mancano pochissimi sogni a occhi aperti…'}
+ else{['cd','ch','cm'].forEach(i=>$(i).textContent=0);$('cmsg').textContent=n<T1?'Siete a Parigi! 🥐 Godetevela, amori.':'Che viaggio meraviglioso ❤️'}}
+
+function renderCal(){const y=cur.getFullYear(),m=cur.getMonth();
+ $('mt').textContent=cur.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ const g=$('grid');g.textContent='';'LMMGVSD'.split('').forEach(w=>g.append(el('div','wd',w)));
+ const off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),td=iso(new Date());
+ for(let i=0;i<off;i++)g.append(el('div','blank'));
+ for(let d=1;d<=n;d++){const dt=new Date(y,m,d),k=iso(dt),b=el('button','day');
+  b.append(el('span',null,d));
+  const mesi=d===26&&dt>START;if(mesi)b.classList.add('mesi');
+  if(k===td)b.classList.add('today');if(k>='2027-01-25'&&k<='2027-01-28')b.classList.add('trip');const vv=VIS.find(v=>k>=v[0]&&k<=v[1]);if(vv)b.classList.add('vis');
+  const em=[...new Set(all().filter(e=>e.date===k).map(e=>e.cat))].filter(c=>!(mesi&&c==='❤️')).slice(0,2);
+  b.append(el('i',null,(mesi?'❤️':'')+(vv?vv[2]:'')+em.join('')));
+  b.onclick=()=>openSheet(k);g.append(b)}}
+
+function wa(e){const t='❤️ Marco & Federica\n'+e.cat+' '+e.title+'\n📅 '+fmt(e.date)+(e.end?' → '+fmt(e.end):'')+(e.place?'\n📍 '+e.place:'')+'\nProposto da '+e.by+'\n\nAggiungilo anche tu: '+location.href;
+ return 'https://wa.me/?text='+encodeURIComponent(t)}
+
+function renderBoard(){const box=$('board');box.textContent='';const td=iso(new Date());
+ const up=tab==='up',L=all().filter(e=>up?(e.end||e.date)>=td:(e.end||e.date)<td).sort((a,b)=>up?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+ if(!L.length)box.append(el('div','empty',up?'Nessun evento in programma: aggiungine uno dal calendario ✨':'I ricordi arriveranno presto ❤️'));
+ L.forEach(e=>{const c=el('article','card');c.append(el('h3',null,e.cat+' '+e.title));
+  c.append(el('div','meta','📅 '+fmt(e.date)+(e.end?' → '+fmt(e.end):'')));
+  if(e.place)c.append(el('div','meta','📍 '+e.place));c.append(el('span','who','Proposto da '+e.by));
+  if(!up){const nb=el('div','notes');notes.filter(n=>n.ev===e.id).sort((a,b)=>a.ts-b.ts).forEach(n=>nb.append(el('p',null,'💬 '+n.by+': '+n.text)));
+   const row=el('div','add'),inp=el('input');inp.placeholder='Aggiungi una nota o un ricordo…';inp.maxLength=300;
+   const bt=el('button','btn p','Salva');bt.onclick=()=>{const v=inp.value.trim();if(v){addNote({ev:e.id,text:v,by:me,ts:Date.now()});inp.value=''}};
+   row.append(inp,bt);nb.append(row);c.append(nb)}
+  const a=el('div','acts'),w=el('a','btn','Condividi su WhatsApp');w.href=wa(e);w.target='_blank';w.rel='noopener';a.append(w);
+  if(!e.fixed){const x=el('button','btn g','Elimina');x.onclick=()=>delEvent(e.id);a.append(x)}c.append(a);box.append(c)})}
+
+function render(){renderCal();renderView();if(document.activeElement&&document.activeElement.closest('#board')&&document.activeElement.tagName==='INPUT'){pending=true;return}renderBoard()}
+document.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(renderBoard,50)}});
+
+function openSheet(k){const s=$('sheet');s.textContent='';const mesi=parse(k).getDate()===26&&parse(k)>START;
+ s.append(el('h2','serif','Nuovo evento · '+fmt(k)));
+ all().filter(e=>e.date===k).forEach(e=>s.append(el('div','meta','• '+e.cat+' '+e.title)));
+ const vk=VIS.find(v=>k>=v[0]&&k<=v[1]);if(vk)s.append(el('div','meta','• '+vk[2]+' '+vk[3]));
+ let by=me,cat=mesi?'❤️':'🍝';
+ s.append(el('label',null,'Chi lo propone?'));const r1=el('div','row');
+ const bb=['Marco','Federica'].map(n=>{const b=el('button','chip'+(n===by?' on':''),n);b.onclick=()=>{by=n;bb.forEach(x=>x.classList.toggle('on',x===b))};r1.append(b);return b});s.append(r1);
+ s.append(el('label',null,'Titolo'));const ti=el('input');ti.placeholder='Es. Cena da…';if(mesi)ti.value='Mesiversario ❤️';s.append(ti);
+ s.append(el('label',null,'Luogo'));const pl=el('input');pl.placeholder='Dove?';s.append(pl);
+ s.append(el('label',null,'Categoria'));const r2=el('div','row');
+ const cb=CATS.map(([e,n])=>{const b=el('button','chip'+(e===cat?' on':''),e+' '+n);b.onclick=()=>{cat=e;cb.forEach(x=>x.classList.toggle('on',x===b))};r2.append(b);return b});s.append(r2);
+ const a=el('div','acts'),ok=el('button','btn p','Aggiungi ❤️'),no=el('button','btn g','Annulla');
+ ok.onclick=async()=>{const t=ti.value.trim();if(!t){ti.focus();return}await addEvent({date:k,title:t,place:pl.value.trim(),cat,by,ts:Date.now()});$('ov').classList.remove('show')};
+ no.onclick=()=>$('ov').classList.remove('show');a.append(ok,no);s.append(a);$('ov').classList.add('show')}
+$('ov').onclick=e=>{if(e.target.id==='ov')$('ov').classList.remove('show')};
+
+const rid=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function addEvent(o){try{if(db)await db.collection('events').add(o);else throw 0}catch(e){events=events.concat([Object.assign({id:rid()},o)]);sv('mf_events',events);render()}}
+async function addNote(o){try{if(db)await db.collection('notes').add(o);else throw 0}catch(e){notes=notes.concat([Object.assign({id:rid()},o)]);sv('mf_notes',notes);render()}}
+async function delEvent(id){try{if(db&&!id.startsWith('l'))await db.doc('events/'+id).delete();else throw 0}catch(e){events=events.filter(x=>x.id!==id);sv('mf_events',events);render()}}
+
+document.querySelectorAll('[data-me]').forEach(b=>{const f=()=>b.classList.toggle('on',b.dataset.me===me);f();
+ b.onclick=()=>{me=b.dataset.me;sv('mf_me',me);document.querySelectorAll('[data-me]').forEach(x=>x.classList.toggle('on',x.dataset.me===me))}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));renderBoard()});
+$('prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);renderCal()};
+$('next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);renderCal()};
+
+const VIEWS=[['tempo','⏳ Da quanto tempo stiamo insieme'],['visti','🚆 Quando ci siamo visti'],['andati','📍 Dove siamo andati insieme'],['andremo','✈️ Dove andremo insieme']];
+const dm=d=>d.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+function dr(a,b){const x=parse(a),y=parse(b);return a===b?x.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):x.getDate()+'–'+y.getDate()+' '+dm(y)}
+function renderView(){
+ 
+ 
+ const mi=MENU.find(v=>v[0]===view);$('vt').textContent=mi[1]+' '+mi[2];
+ const box=$('vbody');box.textContent='';const t=new Date(),td=iso(t),T=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+ const past=VIS.filter(v=>v[1]<td),next=VIS.filter(v=>v[1]>=td);
+ const stat=a=>{const s=el('div','stat');a.forEach(([n,l])=>{const c=el('div');c.append(el('b',null,n),l);s.append(c)});return s};
+ if(view==='tempo'){
+  const[y,m,d]=diff(START,T),p=[];
+  if(y)p.push(y+(y===1?' anno':' anni'));if(m)p.push(m+(m===1?' mese':' mesi'));p.push(d+(d===1?' giorno':' giorni'));
+  box.append(el('div','big',p.join(', ')),stat([[Math.floor((T-START)/864e5),'giorni in totale'],[y*12+m,'mesi compiuti'],[past.length,'volte che ci siamo visti']]));
+  let nx=new Date(T.getFullYear(),T.getMonth(),26);if(nx<T)nx=new Date(T.getFullYear(),T.getMonth()+1,26);
+  const n=(nx.getFullYear()-2025)*12+nx.getMonth()-9;
+  const mm=el('div','meta',+nx===+T?'❤️ Oggi è il vostro '+n+'° mesiversario!':'❤️ Prossimo mesiversario: '+fmt(iso(nx))+' · il '+n+'°');mm.style.textAlign='center';box.append(mm);
+ }else if(view==='visti'){
+  const days=past.reduce((a,v)=>a+Math.round((parse(v[1])-parse(v[0]))/864e5)+1,0);
+  box.append(el('div','wip','🛠️ Sto ancora finendo questa parte: manca ancora qualcosina, ma volevo farti vedere come sta venendo ✨'));
+  box.append(stat([[past.length,'volte che ci siamo visti'],[days,'giorni insieme dal vivo']]));
+  const card=(v,soon)=>{const c=el('article','card'+(soon?' soon':''));c.append(el('h3',null,v[2]+' '+dr(v[0],v[1])),el('div','meta',v[3]+'.'),el('div','meta',v[4]));if(soon)c.append(el('span','who','In arrivo'));return c};
+  next.forEach(v=>box.append(card(v,1)));past.slice().reverse().forEach(v=>box.append(card(v,0)));
+ }else{
+  const up=view==='andremo',L=all().filter(e=>e.place&&e.id!=='f-mesi'&&(up?(e.end||e.date)>=td:(e.end||e.date)<td)).sort((a,b)=>up?a.date.localeCompare(b.date):b.date.localeCompare(a.date));
+  if(!L.length)box.append(el('div','empty',up?'Nessuna meta in programma: aggiungila dal calendario ✨':'Presto riempiremo questa mappa di posti nostri ❤️'));
+  L.forEach(e=>{const c=el('article','card'+(up?' soon':''));c.append(el('h3',null,e.cat+' '+e.title),el('div','meta','📍 '+e.place),el('div','meta','📅 '+fmt(e.date)+(e.end?' → '+fmt(e.end):'')));box.append(c)});
+ }
+}
+
+const MENU=[['tempo','⏳','Da quanto tempo stiamo insieme','p-tempo'],['parigi','🗼','Conto alla rovescia per Parigi','p-parigi'],['cal','📅','Il nostro calendario','p-cal'],['visti','🚆','Quando ci siamo visti','p-view'],['andati','📍','Dove siamo andati insieme','p-view'],['andremo','✈️','Dove andremo insieme','p-view'],['board','📸','Bacheca e ricordi','p-board']];
+let started=false;
+function go(k){const m=MENU.find(x=>x[0]===k);document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show',p.id===m[3]));if(m[3]==='p-view'){view=k;renderView()}started=true;$('menu').classList.remove('show');scrollTo(0,0)}
+MENU.forEach(([k,e,n])=>{const b=el('button');b.append(el('span',null,e),el('span',null,n));b.onclick=()=>go(k);$('mlist').append(b)});
+function openMenu(){$('menu').classList.toggle('first',!started);$('menu').classList.add('show')}
+$('burger2').onclick=openMenu;$('mx').onclick=()=>$('menu').classList.remove('show');
+function openSite(){const w=$('welcome');if(w.classList.contains('gone'))return;w.classList.add('gone');openMenu()}
+(()=>{const w=$('welcome');let y0=null;
+ w.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+ w.addEventListener('touchmove',e=>{if(y0==null)return;w.style.transition='none';w.style.transform='translateY('+Math.min(0,e.touches[0].clientY-y0)+'px)'},{passive:true});
+ w.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;w.style.transition='';w.style.transform='';if(dy<-60)openSite()});
+ w.addEventListener('wheel',e=>{if(e.deltaY>10)openSite()},{passive:true});
+ if(!('ontouchstart' in window))w.addEventListener('click',openSite);
+ addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key))openSite()});
+})();
+function nextMesi(){const t=new Date(),T=new Date(t.getFullYear(),t.getMonth(),t.getDate());let nx=new Date(T.getFullYear(),T.getMonth(),26);if(nx<T)nx=new Date(T.getFullYear(),T.getMonth()+1,26);const n=(nx.getFullYear()-2025)*12+nx.getMonth()-9;$('nxm').textContent=+nx===+T?'❤️ Oggi è il vostro '+n+'° mesiversario!':'❤️ Prossimo mesiversario: '+fmt(iso(nx))+' · il '+n+'°'}
+nextMesi();tick();setInterval(tick,30000);render();
+(async()=>{try{db=await window.claude.use('db')}catch(e){db=null}
+ if(!db){$('status').textContent='📱 Salvato solo su questo telefono';return}
+ $('status').textContent='☁️ Sincronizzato tra Marco e Federica';
+ const err=()=>{$('status').textContent='⚠️ Sincronizzazione non raggiungibile: dati locali'};
+ db.collection('events').onSnapshot(s=>{events=s.docs.map(d=>Object.assign({id:d.id},d.data()));sv('mf_events',events);render()},err);
+ db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>Object.assign({id:d.id},d.data()));sv('mf_notes',notes);render()},err)})();
+</script></body></html>
